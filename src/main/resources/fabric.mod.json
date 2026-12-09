@@ -11,10 +11,10 @@
   "environment": "*",
   "entrypoints": {
     "client": [
-      "com.novinitygames.clientid.client.ClientIDClient"
+      "dev.novinity.clientid.client.ClientIDClient"
     ],
     "main": [
-      "com.novinitygames.clientid.ClientID"
+      "dev.novinity.clientid.ClientID"
     ]
   },
   "depends": {
