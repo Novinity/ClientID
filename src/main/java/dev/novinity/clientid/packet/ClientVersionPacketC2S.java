@@ -38,7 +38,7 @@ public class ClientVersionPacketC2S {
                 ClientID.getInstance().versionConfirmed.put(player, true);
             }
         } catch (Exception e) {
-            player.kickPlayer(ChatColor.translateAlternateColorCodes('&', "&aFailed to receive ClientID version."));
+            player.kickPlayer(ChatColor.translateAlternateColorCodes('&', "&cFailed to receive ClientID version."));
         }
     }
 }
