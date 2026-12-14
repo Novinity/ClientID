@@ -9,7 +9,6 @@ import dev.novinity.clientid.packet.ClientVersionPacketC2S;
 import dev.novinity.clientid.packet.ModCheckPacketC2S;
 import dev.novinity.clientid.packet.ModListPacketC2S;
 import dev.novinity.clientid.packet.PackListPacketC2S;
-import dev.novinity.clientid.utils.ConfigVerification;
 import dev.novinity.clientid.utils.UpdateChecker;
 import dev.novinity.clientid.utils.Version;
 import org.bstats.bukkit.Metrics;
@@ -49,25 +48,19 @@ public final class ClientID extends JavaPlugin {
 
         getConfig().options().copyDefaults(true);
         saveDefaultConfig();
-        ConfigVerification.VerifyConfig();
 
         getServer().getPluginCommand("clientid").setExecutor(new CommandManager());
         getServer().getPluginCommand("clientid").setTabCompleter(new CommandManager());
 
-        getServer().getPluginManager().registerEvents(new PlayerConnectionListeners(), this);
-        getServer().getPluginManager().registerEvents(new PlayerActionListeners(), this);
+        registerEvents();
+        registerChannels();
 
-        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":modcheck", ModCheckPacketC2S::onModCheckReceived);
-        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":modlist", ModListPacketC2S::onModListPacket);
-        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":packlist", PackListPacketC2S::onPackListPacket);
-        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":clientversion", ClientVersionPacketC2S::onModListPacket);
-
-        getServer().getMessenger().registerOutgoingPluginChannel(this, NAMESPACE + ":charts");
-
+        // force players to rejoin
         for (Player player : Bukkit.getOnlinePlayers()) {
             player.kickPlayer(ChatColor.RED + "Server reload, please rejoin.");
         }
 
+        // setup bStats metrics
         int pluginId = 29723;
         Metrics metrics = new Metrics(this, pluginId);
 
@@ -79,5 +72,19 @@ public final class ClientID extends JavaPlugin {
         getServer().getMessenger().unregisterIncomingPluginChannel(this, NAMESPACE + ":modcheck");
         getServer().getMessenger().unregisterIncomingPluginChannel(this, NAMESPACE + ":modlist");
         getServer().getMessenger().unregisterIncomingPluginChannel(this, NAMESPACE + ":packlist");
+    }
+
+    private void registerEvents() {
+        getServer().getPluginManager().registerEvents(new PlayerConnectionListeners(), this);
+        getServer().getPluginManager().registerEvents(new PlayerActionListeners(), this);
+    }
+
+    private void registerChannels() {
+        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":modcheck", ModCheckPacketC2S::onModCheckReceived);
+        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":modlist", ModListPacketC2S::onModListPacket);
+        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":packlist", PackListPacketC2S::onPackListPacket);
+        getServer().getMessenger().registerIncomingPluginChannel(this, NAMESPACE + ":clientversion", ClientVersionPacketC2S::onModListPacket);
+
+        getServer().getMessenger().registerOutgoingPluginChannel(this, NAMESPACE + ":charts");
     }
 }

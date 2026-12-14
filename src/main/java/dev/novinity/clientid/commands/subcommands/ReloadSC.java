@@ -2,7 +2,6 @@ package dev.novinity.clientid.commands.subcommands;
 
 import dev.novinity.clientid.ClientID;
 import dev.novinity.clientid.commands.SubCommand;
-import dev.novinity.clientid.utils.ConfigVerification;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -31,7 +30,10 @@ public class ReloadSC extends SubCommand {
 
     @Override
     public void perform(CommandSender sender, String[] args) {
-        ConfigVerification.VerifyConfig();
+        ClientID.getInstance().reloadConfig();
+        ClientID.getInstance().getConfig().options().copyDefaults(true);
+        ClientID.getInstance().saveConfig();
+
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&', ClientID.PREFIX + "&aReloaded config!"));
 
         for (Player p : Bukkit.getOnlinePlayers()) {

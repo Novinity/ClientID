@@ -21,37 +21,34 @@ public class PlayerConnectionListeners implements Listener {
         Player player = event.getPlayer();
         boolean isGeyser = false;
         boolean shouldLog = ClientID.getInstance().getConfig().getBoolean("logModsOnJoin", true);
+
         if (ClientID.getInstance().getServer().getPluginManager().getPlugin("Geyser-Spigot") != null) {
             isGeyser = GeyserUtils.isGeyserPlayer(player);
         }
         if (isGeyser) {
             if (shouldLog) ClientID.getInstance().getLogger().info(event.getPlayer().getName() + " is a Bedrock player. Ignoring.");
         }
+
         if (CheckUtils.canPlayerBypass(player) || isGeyser) {
             ClientID.getInstance().confirmedPlayers.add(player);
             ClientID.getInstance().modConfirmation.put(player, true);
             return;
         }
+
         if (!ClientID.getInstance().modConfirmation.containsKey(player)) {
             ClientID.getInstance().modConfirmation.put(player, false);
             if (ClientID.getInstance().getConfig().getBoolean("requireMod", true)) {
                 ClientID.getInstance().scheduler.global().runDelayed(() -> {
-                    if (!ClientID.getInstance().modConfirmation.containsKey(player)
-                            || !ClientID.getInstance().enabledPacks.containsKey(player)
-                            || !ClientID.getInstance().installedMods.containsKey(player)
-                            || !ClientID.getInstance().versionConfirmed.containsKey(player)) {
-                        ClientID.getInstance().getLogger().warning("Player " + player.getName() + " failed to respond in a timely fashion.");
-                        player.kickPlayer(ChatColor.RED + "Failed ClientID check.\nThis happened because of one of the following reasons:\n\n- You don't have the ClientID mod installed\n- Your latency was too high to callback in a timely fashion\n- Your version of ClientID is not supported by the server.\n\nIf this is believed to be an error, please contact the server owner.");
-                    }
+                    if (checkAll(player)) return;
+
+                    ClientID.getInstance().getLogger().warning("Player " + player.getName() + " failed to respond in a timely fashion.");
+                    player.kickPlayer(ChatColor.RED + "Failed ClientID check.\nThis happened because of one of the following reasons:\n\n- You don't have the ClientID mod installed\n- Your latency was too high to callback in a timely fashion\n- Your version of ClientID is not supported by the server.\n\nIf this is believed to be an error, please contact the server owner.");
                 }, 5*20L);
             }
 
             for (int i = 1; i < 100; i++) {
                 ClientID.getInstance().scheduler.global().runDelayed(() -> {
-                    if (ClientID.getInstance().modConfirmation.containsKey(player)
-                            && ClientID.getInstance().enabledPacks.containsKey(player)
-                            && ClientID.getInstance().installedMods.containsKey(player)
-                            && ClientID.getInstance().versionConfirmed.containsKey(player)) {
+                    if (checkAll(player)) {
                         if (!ClientID.getInstance().confirmedPlayers.contains(player)) {
                             ClientID.getInstance().confirmedPlayers.add(player);
 
@@ -80,5 +77,12 @@ public class PlayerConnectionListeners implements Listener {
         ClientID.getInstance().enabledPacks.remove(player);
         ClientID.getInstance().versionConfirmed.remove(player);
         ClientID.getInstance().confirmedPlayers.remove(player);
+    }
+
+    private boolean checkAll(Player player) {
+        return ClientID.getInstance().modConfirmation.containsKey(player)
+                && ClientID.getInstance().enabledPacks.containsKey(player)
+                && ClientID.getInstance().installedMods.containsKey(player)
+                && ClientID.getInstance().versionConfirmed.containsKey(player);
     }
 }

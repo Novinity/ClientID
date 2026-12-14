@@ -7,9 +7,6 @@ import org.geysermc.geyser.api.connection.GeyserConnection;
 public class GeyserUtils {
     public static boolean isGeyserPlayer(Player player) {
         GeyserConnection geyserConnection = GeyserApi.api().connectionByUuid(player.getUniqueId());
-        if (geyserConnection != null) {
-            return true;
-        }
-        return false;
+        return geyserConnection != null;
     }
 }

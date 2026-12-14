@@ -1,53 +1,31 @@
 package dev.novinity.clientid.packet;
 
-import com.google.common.io.ByteArrayDataInput;
-import com.google.common.io.ByteStreams;
 import dev.novinity.clientid.ClientID;
 import dev.novinity.clientid.utils.CheckUtils;
-import dev.novinity.clientid.utils.ReadHelpers;
+import dev.novinity.clientid.utils.PacketUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.logging.Level;
 
 public class PackListPacketC2S {
     public static void onPackListPacket(String channel, Player player, byte[] message) {
-        if (!channel.equalsIgnoreCase(ClientID.NAMESPACE + ":packlist")) {
-            return;
-        }
+        if (!channel.equalsIgnoreCase(ClientID.NAMESPACE + ":packlist")) return;
 
-        ByteArrayDataInput in = ByteStreams.newDataInput(message);
+        String decoded = PacketUtils.decodeString(message);
 
-        int length = ReadHelpers.readVarInt(in);
-        byte[] bytes = new byte[length];
-        in.readFully(bytes);
-        String s = new String(bytes, StandardCharsets.UTF_8);
-
-        String[] packs = s.split(",");
+        String[] packs = decoded.split(",");
         ClientID.getInstance().enabledPacks.put(player, Arrays.stream(packs).toList());
 
-        ArrayList<String> bannedPacks = new ArrayList<>();
-
-        ArrayList<String> keywordBans = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("keywordBans")) {
-                add(s.toLowerCase());
-            }
-        }};
-        ArrayList<String> blacklist = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("blacklist")) {
-                add(s.toLowerCase());
-            }
-        }};
-        ArrayList<String> whitelist = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("whitelist")) {
-                add(s.toLowerCase());
-            }
-        }};
-
         boolean shouldLog = ClientID.getInstance().getConfig().getBoolean("logModsOnJoin", true);
+
+        ArrayList<String> caughtPacks = new ArrayList<>();
+
+        ArrayList<String> keywordBans = PacketUtils.retrieveListLowercase("keywordBans");
+        ArrayList<String> blacklist = PacketUtils.retrieveListLowercase("blacklist");
+        ArrayList<String> whitelist = PacketUtils.retrieveListLowercase("whitelist");
 
         if (shouldLog) ClientID.getInstance().getLogger().info(player.getName() + "'s Enabled Packs:");
         for (String pack : ClientID.getInstance().enabledPacks.get(player)) {
@@ -65,7 +43,7 @@ public class PackListPacketC2S {
                 }
             }
             if (illicit) {
-                bannedPacks.add(lowercase);
+                caughtPacks.add(lowercase);
                 if (shouldLog) ClientID.getInstance().getLogger().log(Level.SEVERE, "- " + pack);
             } else {
                 if (shouldLog) ClientID.getInstance().getLogger().info("- " + pack);
@@ -73,7 +51,7 @@ public class PackListPacketC2S {
         }
         if (CheckUtils.canPlayerBypass(player)) return;
 
-        if (!bannedPacks.isEmpty()) {
+        if (!caughtPacks.isEmpty()) {
             StringBuilder kickMessage = new StringBuilder(ChatColor.RED + "Failed ClientID check.\nOne of your resource packs was deemed to be malicious.\n\n");
             kickMessage.append("\nIf this is believed to be an error, please contact the server owner.");
             player.kickPlayer(kickMessage.toString());

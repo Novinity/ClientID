@@ -13,10 +13,8 @@ import org.bukkit.event.player.*;
 public class PlayerActionListeners implements Listener {
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
@@ -45,41 +43,36 @@ public class PlayerActionListeners implements Listener {
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onItemDrop(PlayerDropItemEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
     }
 
     @EventHandler
     public void onItemPickup(PlayerPickupItemEvent event) {
-        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return;
-        if (!ClientID.getInstance().confirmedPlayers.contains(event.getPlayer())) {
-            event.setCancelled(true);
-        }
+        if (isUnconfirmed(event.getPlayer())) return;
+        event.setCancelled(true);
+    }
+
+    private boolean isUnconfirmed(Player player) {
+        if (!ClientID.getInstance().getConfig().getBoolean("requireMod", true)) return true;
+        return !ClientID.getInstance().confirmedPlayers.contains(player);
     }
 }

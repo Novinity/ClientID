@@ -11,21 +11,9 @@ public class CheckUtils {
     public static ArrayList<String> CheckIllicitMods(Player player) {
         ArrayList<String> bannedMods = new ArrayList<>();
 
-        ArrayList<String> keywordBans = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("keywordBans")) {
-                add(s.toLowerCase());
-            }
-        }};
-        ArrayList<String> blacklist = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("blacklist")) {
-                add(s.toLowerCase());
-            }
-        }};
-        ArrayList<String> whitelist = new ArrayList<>() {{
-            for (String s : ClientID.getInstance().getConfig().getStringList("whitelist")) {
-                add(s.toLowerCase());
-            }
-        }};
+        ArrayList<String> keywordBans = PacketUtils.retrieveListLowercase("keywordBans");
+        ArrayList<String> blacklist = PacketUtils.retrieveListLowercase("blacklist");
+        ArrayList<String> whitelist = PacketUtils.retrieveListLowercase("whitelist");
 
         boolean shouldLog = ClientID.getInstance().getConfig().getBoolean("logModsOnJoin", true);
 
@@ -35,11 +23,11 @@ public class CheckUtils {
             if (!whitelist.contains(lowercase)) {
                 if (blacklist.contains(lowercase)) {
                     illicit = true;
+                    continue;
                 } else {
                     for (String st : keywordBans) {
-                        if (lowercase.contains(st)) {
-                            illicit = true;
-                        }
+                        if (!lowercase.contains(st)) continue;
+                        illicit = true;
                     }
                 }
             }
